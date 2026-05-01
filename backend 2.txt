@@ -1,0 +1,38 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// MongoDB connection
+mongoose.connect("YOUR_MONGO_URL");
+
+// Schema
+const Expense = mongoose.model("Expense", {
+  title: String,
+  amount: Number,
+  category: String
+});
+
+// Add expense
+app.post("/add", async (req, res) => {
+  const expense = new Expense(req.body);
+  await expense.save();
+  res.send("Expense Added");
+});
+
+// Get expenses
+app.get("/expenses", async (req, res) => {
+  const data = await Expense.find();
+  res.json(data);
+});
+
+// Delete expense
+app.delete("/delete/:id", async (req, res) => {
+  await Expense.findByIdAndDelete(req.params.id);
+  res.send("Deleted");
+});
+
+app.listen(5002, () => console.log("Expense Tracker running on 5002"));

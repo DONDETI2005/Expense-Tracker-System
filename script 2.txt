@@ -1,0 +1,28 @@
+const API = "http://localhost:5002";
+
+async function addExpense() {
+  const expense = {
+    title: title.value,
+    amount: amount.value,
+    category: category.value
+  };
+
+  await fetch(API + "/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(expense)
+  });
+
+  loadExpenses();
+}
+
+async function loadExpenses() {
+  const res = await fetch(API + "/expenses");
+  const data = await res.json();
+
+  list.innerHTML = data.map(e =>
+    `<p>${e.title} | ₹${e.amount} | ${e.category}</p>`
+  ).join("");
+}
+
+loadExpenses();
